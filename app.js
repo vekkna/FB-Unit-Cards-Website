@@ -421,10 +421,65 @@ function approxTextWidth(text, size, bold = false) {
   return width * (bold ? 1.04 : 1);
 }
 
+// Character widths from the standard Helvetica-Bold font used for F3 in the
+// generated PDF. Values are expressed in thousandths of an em.
+const HELVETICA_BOLD_WIDTHS = {
+  " ": 278, "!": 333, "\"": 474, "#": 556, "$": 556, "%": 889, "&": 722, "'": 238,
+  "(": 333, ")": 333, "*": 389, "+": 584, ",": 278, "-": 333, ".": 278, "/": 278,
+  "0": 556, "1": 556, "2": 556, "3": 556, "4": 556, "5": 556, "6": 556, "7": 556,
+  "8": 556, "9": 556, ":": 333, ";": 333, "<": 584, "=": 584, ">": 584, "?": 611,
+  "@": 975, "A": 722, "B": 722, "C": 722, "D": 722, "E": 667, "F": 611, "G": 778,
+  "H": 722, "I": 278, "J": 556, "K": 722, "L": 611, "M": 833, "N": 722, "O": 778,
+  "P": 667, "Q": 778, "R": 722, "S": 667, "T": 611, "U": 722, "V": 667, "W": 944,
+  "X": 667, "Y": 667, "Z": 611, "[": 333, "\\": 278, "]": 333, "^": 584, "_": 556,
+  "`": 333, "a": 556, "b": 611, "c": 556, "d": 611, "e": 556, "f": 333, "g": 611,
+  "h": 611, "i": 278, "j": 278, "k": 556, "l": 278, "m": 889, "n": 611, "o": 611,
+  "p": 611, "q": 611, "r": 389, "s": 556, "t": 333, "u": 611, "v": 556, "w": 778,
+  "x": 556, "y": 556, "z": 500, "{": 389, "|": 280, "}": 389, "~": 584,
+};
+
+function pdfTextWidth(text, size, font = "F2") {
+  if (font !== "F3") return approxTextWidth(text, size, font === "F1");
+  let units = 0;
+  for (const character of text) units += HELVETICA_BOLD_WIDTHS[character] ?? 556;
+  return units * size / 1000;
+}
+
 function fitSize(text, maximum, preferred, minimum, bold = false) {
   if (!text) return preferred;
   const estimate = approxTextWidth(text, preferred, bold);
   return Math.max(minimum, estimate <= maximum ? preferred : preferred * maximum / estimate);
+}
+
+function fitTextBlock(text, maximum, preferred, minimum, font = "F3") {
+  const value = clean(text);
+  const preferredWidth = pdfTextWidth(value, preferred, font);
+  const singleLineSize = Math.max(minimum,
+    preferredWidth <= maximum ? preferred : preferred * maximum / preferredWidth);
+  if (pdfTextWidth(value, singleLineSize, font) <= maximum) {
+    return { lines: [value], size: singleLineSize };
+  }
+
+  const words = value.split(/\s+/).filter(Boolean);
+  if (words.length > 1) {
+    let bestLines = null;
+    let bestWidth = Infinity;
+    for (let split = 1; split < words.length; split += 1) {
+      const lines = [words.slice(0, split).join(" "), words.slice(split).join(" ")];
+      const widest = Math.max(...lines.map((line) => pdfTextWidth(line, preferred, font)));
+      if (widest < bestWidth) {
+        bestLines = lines;
+        bestWidth = widest;
+      }
+    }
+    const size = bestWidth <= maximum ? preferred : preferred * maximum / bestWidth;
+    return { lines: bestLines, size: Math.min(preferred, size) };
+  }
+
+  // A single unusually long word cannot wrap, so width takes priority over the
+  // normal readability floor to guarantee it remains inside the cell.
+  const estimate = pdfTextWidth(value, preferred, font);
+  return { lines: [value], size: Math.min(preferred, preferred * maximum / estimate) };
 }
 
 function roundedRect(x, y, width, height, radius) {
@@ -460,8 +515,7 @@ class PdfCanvas {
 
   text(x, y, value, size, font = "F2", gray = 0, align = "left") {
     const raw = clean(value);
-    const bold = font === "F1" || font === "F3";
-    const width = approxTextWidth(raw, size, bold);
+    const width = pdfTextWidth(raw, size, font);
     if (align === "center") x -= width / 2;
     else if (align === "right") x -= width;
     this.add(`BT /${font} ${size.toFixed(2)} Tf ${gray.toFixed(3)} g 1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm (${pdfSafeText(raw)}) Tj ET`);
@@ -546,8 +600,13 @@ function drawCard(canvas, unit, x, y) {
     const cellX = areaX + column * (cellWidth + gap);
     const cellY = areaY + (rows - 1 - rowFromTop) * (cellHeight + gap);
     canvas.rect(cellX, cellY, cellWidth, cellHeight, 0.68, 0.975, 0.25, 1.2);
-    const abilitySize = fitSize(ability.name, cellWidth - 5, preferredSize, 3.7, true);
-    canvas.text(cellX + cellWidth / 2, cellY + cellHeight / 2 - abilitySize * 0.34, ability.name, abilitySize, "F3", 0, "center");
+    const fitted = fitTextBlock(ability.name, cellWidth - 7, preferredSize, 3.7, "F3");
+    const lineHeight = fitted.size * 1.18;
+    const centerY = cellY + cellHeight / 2 - fitted.size * 0.34;
+    fitted.lines.forEach((line, lineIndex) => {
+      const lineY = centerY + ((fitted.lines.length - 1) / 2 - lineIndex) * lineHeight;
+      canvas.text(cellX + cellWidth / 2, lineY, line, fitted.size, "F3", 0, "center");
+    });
   });
 }
 

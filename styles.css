@@ -125,6 +125,64 @@ main {
   text-align: right;
 }
 
+.card-examples {
+  margin-top: 22px;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: minmax(210px, .72fr) minmax(0, 2.28fr);
+  gap: clamp(22px, 3vw, 42px);
+  align-items: center;
+  border-radius: 8px;
+  color: white;
+  background: var(--green);
+}
+
+.examples-copy h2 {
+  margin: 5px 0 0;
+  font: 650 clamp(1.35rem, 2vw, 1.8rem)/1.08 var(--serif);
+  letter-spacing: -.02em;
+}
+
+.examples-copy > p:last-of-type {
+  margin: 9px 0 0;
+  color: #d7e1dd;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.examples-copy .eyebrow { color: #efb9a9; }
+
+.card-gallery {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.card-gallery figure {
+  min-width: 0;
+  margin: 0;
+}
+
+.card-gallery img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 5px;
+  background: white;
+  box-shadow: 0 7px 18px rgba(8, 17, 14, .25);
+}
+
+.card-gallery figcaption {
+  margin-top: 6px;
+  color: #c8d6d1;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
 .builder {
   margin-top: 22px;
   padding: clamp(20px, 2.5vw, 30px);
@@ -470,6 +528,12 @@ footer {
   .sleeve-tip { margin-top: 5px; font-size: 11px; }
   .output-summary div { min-height: 33px; padding: 6px 0; }
 
+  .card-examples { margin-top: 14px; padding: 13px 16px; }
+  .examples-copy h2 { font-size: 1.3rem; }
+  .examples-copy > p:last-of-type { margin-top: 6px; }
+  .card-gallery { gap: 10px; }
+  .card-gallery figcaption { margin-top: 4px; }
+
   .builder {
     min-height: 0;
     flex: 1;
@@ -518,6 +582,7 @@ footer {
   main { width: min(720px, calc(100% - 28px)); }
   .intro { grid-template-columns: 1fr; gap: 28px; }
   .output-summary { max-width: none; }
+  .card-examples { grid-template-columns: 1fr; }
   .builder-heading { align-items: flex-start; }
   .builder-layout { grid-template-columns: 1fr; }
   .template-download { min-height: 210px; }
@@ -528,6 +593,21 @@ footer {
   main { width: calc(100% - 20px); padding-top: 20px; }
   .intro h1 { font-size: 2.35rem; }
   .intro-lede { font-size: 14px; }
+  .card-examples { padding: 18px 14px 14px; gap: 18px; }
+  .card-gallery {
+    margin-right: -14px;
+    padding-right: 14px;
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  .card-gallery figure {
+    width: min(78vw, 315px);
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
   .builder { padding: 18px 14px; }
   .builder-heading { display: block; }
   .local-note { margin-top: 14px; }
