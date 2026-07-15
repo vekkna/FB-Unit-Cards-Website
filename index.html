@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Turn a Fantastic Battles Excel roster into compact, print-ready unit cards.">
+    <title>Fantastic Battles Unit Card Generator</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#workspace">Skip to card builder</a>
+    <main id="top">
+      <section class="intro" aria-labelledby="intro-title">
+        <div class="intro-copy">
+          <p class="eyebrow">Fantastic Battles reference cards</p>
+          <h1 id="intro-title">Create low-ink unit cards from your Army Builder</h1>
+          <p class="intro-lede"> Upload a completed Fantastic Battles Excel Army Builder and download a print-ready PDF
+            for use at the table. </p>
+          <p class="sleeve-tip"> Track Resolve on the card with a pencil, or put them in halfed Magic card sleeves and
+            use a dry-erase pen. </p>
+        </div>
+        <dl class="output-summary" aria-label="PDF details">
+          <div>
+            <dt>Card size</dt>
+            <dd>44 × 31.5 mm (half a Magic card)</dd>
+          </div>
+          <div>
+            <dt>Sheet</dt>
+            <dd>36 cards on A4</dd>
+          </div>
+          <div>
+            <dt>Print</dt>
+            <dd>Landscape at 100%</dd>
+          </div>
+        </dl>
+      </section>
+      <section class="builder" id="workspace" aria-labelledby="builder-title">
+        <header class="builder-heading">
+          <div>
+            <p class="step-label">Upload your roster</p>
+            <h2 id="builder-title">Choose a completed Army Builder</h2>
+            <p>Only the workbook’s <strong>Builder</strong> sheet is read.</p>
+          </div>
+        </header>
+        <div class="builder-layout">
+          <aside class="template-download">
+            <h3>Download the Army Builder</h3>
+            <p>Fill in its Builder sheet, save the workbook, then upload it here.</p>
+            <a href="Fantastic_Battles_v.1.2_army_builder_December_2022.xlsx" download>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12m-5-5 5 5 5-5M5 19h14" />
+              </svg> Download Excel template </a>
+          </aside>
+          <div class="upload-column">
+            <div class="drop-zone" id="drop-zone">
+              <input id="workbook-input" type="file"
+                accept=".xlsx,.xlsm,.xltx,.xltm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12">
+              <div class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32">
+                  <path d="M16 22V7m-6 6 6-6 6 6M6 23v3h20v-3" />
+                </svg>
+              </div>
+              <h3>Drop your completed Army Builder here</h3>
+              <p>Excel file (.xlsx)</p>
+              <button class="button button-dark" id="choose-button" type="button">Choose workbook</button>
+            </div>
+            <div class="workbook-panel" id="workbook-panel" hidden>
+              <div class="file-summary">
+                <span class="file-icon" aria-hidden="true">XL</span>
+                <span><strong id="file-name"></strong><small id="file-size"></small></span>
+              </div>
+              <button class="icon-button" id="reset-button" type="button" aria-label="Remove workbook"
+                title="Remove workbook">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m7 7 10 10M17 7 7 17" />
+                </svg>
+              </button>
+            </div>
+            <div class="status-panel" id="status-panel" role="status" aria-live="polite" hidden>
+              <span class="status-mark" id="status-mark" aria-hidden="true"></span>
+              <span><strong id="status-title"></strong><small id="status-detail"></small></span>
+            </div>
+            <div class="action-row">
+              <p><strong>Print setting:</strong> landscape A4 at actual size / 100%</p>
+              <button class="button button-accent" id="create-button" type="button" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v12m-5-5 5 5 5-5M5 19h14" />
+                </svg> Create unit cards PDF </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Fantastic Battles unit card generator</span>
+      <span>Workbook files are processed locally.</span>
+    </footer>
+  </body>
+
+</html>
